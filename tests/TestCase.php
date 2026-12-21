@@ -7,86 +7,54 @@ use PHPUnit\Framework\TestCase as PHPUnitTestCase;
 
 abstract class TestCase extends PHPUnitTestCase
 {
-    /** @var resource|null */
-    private static $server = null;
+    private static ?string $baseUrl = null;
 
-    private static string $baseUrl = '';
-
-    public static function setUpBeforeClass(): void
+    /** @return array{status:int, body:string} */
+    protected function request(string $method, string $path, ?string $body = null): array
     {
-        $port = self::freePort();
+        self::$baseUrl ??= self::startServer();
 
-        self::$server = proc_open(
-            sprintf('php -S 127.0.0.1:%d -t public public/index.php', $port),
+        $stream = fopen(self::$baseUrl . $path, 'r', false, stream_context_create(['http' => [
+            'method' => $method,
+            'header' => 'Content-Type: application/json',
+            'content' => $body ?? '',
+            'ignore_errors' => true,
+            'follow_location' => 0,
+            'timeout' => 5,
+        ]]));
+
+        if ($stream === false) {
+            self::fail("requisição falhou: {$method} {$path}");
+        }
+
+        $status = (int) explode(' ', stream_get_meta_data($stream)['wrapper_data'][0])[1];
+        $response = (string) stream_get_contents($stream);
+        fclose($stream);
+
+        return ['status' => $status, 'body' => $response];
+    }
+
+    private static function startServer(): string
+    {
+        $socket = stream_socket_server('tcp://127.0.0.1:0');
+        $address = stream_socket_get_name($socket, false);
+        fclose($socket);
+
+        $server = proc_open(
+            [PHP_BINARY, '-S', $address, '-t', 'public', 'public/index.php'],
             [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
             $pipes,
             dirname(__DIR__),
+            array_merge(getenv(), ['PHP_CLI_SERVER_WORKERS' => '4']),
         );
+        register_shutdown_function(static fn () => proc_terminate($server));
 
-        self::$baseUrl = sprintf('http://127.0.0.1:%d', $port);
-
-        self::waitUntilUp($port);
-    }
-
-    public static function tearDownAfterClass(): void
-    {
-        if (is_resource(self::$server)) {
-            proc_terminate(self::$server);
-            proc_close(self::$server);
-            self::$server = null;
-        }
-    }
-
-    /**
-     * @return array{status:int, body:string}
-     */
-    protected function request(string $method, string $path, ?string $body = null): array
-    {
-        $context = stream_context_create([
-            'http' => [
-                'method' => $method,
-                'header' => "Content-Type: application/json\r\n",
-                'content' => $body ?? '',
-                'ignore_errors' => true,
-                'timeout' => 5,
-            ],
-        ]);
-
-        $responseBody = file_get_contents(self::$baseUrl . $path, false, $context);
-        $status = 0;
-
-        foreach ($http_response_header ?? [] as $header) {
-            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $header, $matches) === 1) {
-                $status = (int) $matches[1];
-                break;
-            }
-        }
-
-        return ['status' => $status, 'body' => (string) $responseBody];
-    }
-
-    private static function freePort(): int
-    {
-        $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
-        if ($socket === false) {
-            self::fail("não consegui reservar porta: {$errstr}");
-        }
-
-        $name = (string) stream_socket_get_name($socket, false);
-        fclose($socket);
-
-        return (int) substr($name, strrpos($name, ':') + 1);
-    }
-
-    private static function waitUntilUp(int $port): void
-    {
         for ($i = 0; $i < 50; $i++) {
-            $connection = @fsockopen('127.0.0.1', $port, $errno, $errstr, 0.1);
-            if ($connection !== false) {
+            if ($connection = @stream_socket_client("tcp://{$address}")) {
                 fclose($connection);
-                return;
+                return "http://{$address}";
             }
-            usleep(100_000);
+            usleep(10_000);
         }
 
         self::fail('servidor de teste não subiu');
