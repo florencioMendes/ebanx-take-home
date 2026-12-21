@@ -34,6 +34,52 @@ abstract class TestCase extends PHPUnitTestCase
         return ['status' => $status, 'body' => $response];
     }
 
+        /**
+     * @param list<string> $bodies
+     * @return list<array{status:int, body:string}>
+     */
+    protected function concurrentRequests(string $method, string $path, array $bodies): array
+    {
+        self::$baseUrl ??= self::startServer();
+
+        $multi = curl_multi_init();
+        $handles = [];
+
+        foreach ($bodies as $body) {
+            $handle = curl_init(self::$baseUrl . $path);
+            curl_setopt_array($handle, [
+                CURLOPT_CUSTOMREQUEST => $method,
+                CURLOPT_POSTFIELDS => $body,
+                CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 10,
+            ]);
+            curl_multi_add_handle($multi, $handle);
+            $handles[] = $handle;
+        }
+
+        do {
+            curl_multi_exec($multi, $running);
+            curl_multi_select($multi);
+        } while ($running > 0);
+
+        $responses = [];
+
+        foreach ($handles as $handle) {
+            $responses[] = [
+                'status' => (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE),
+                'body' => (string) curl_multi_getcontent($handle),
+            ];
+            curl_multi_remove_handle($multi, $handle);
+            curl_close($handle);
+        }
+
+        curl_multi_close($multi);
+
+        return $responses;
+    }
+
+
     private static function startServer(): string
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');
