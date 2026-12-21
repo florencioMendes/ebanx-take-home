@@ -16,18 +16,18 @@ class EventController extends Controller
     public function store(): void
     {
         $event = json_decode((string) file_get_contents('php://input'), true);
-
+        
         try {
             $type = $event['type'] ?? null;
 
             if ($type === 'deposit') {
-                $accountKey = 'destination';
-                $account = $this->service->deposit($event);
+                $response = $this->service->deposit($event);
             } elseif ($type === 'withdraw') {
-                $accountKey = 'origin';
-                $account = $this->service->withdraw($event);
+                $response = $this->service->withdraw($event);
+            } elseif ($type === 'transfer') {
+                $response = $this->service->transfer($event);
             } else {
-                throw new InvalidArgumentException('type deve ser deposit ou withdraw');
+                throw new InvalidArgumentException('type deve ser deposit, withdraw ou transfer');
             }
             
         } catch (AccountNotFoundException $e) {
@@ -38,6 +38,6 @@ class EventController extends Controller
             return;
         }
 
-        $this->json([$accountKey => $account], 201);
+        $this->json($response, 201);
     }
 }
