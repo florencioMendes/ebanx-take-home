@@ -1,0 +1,19 @@
+meta {
+  name: Withdraw event
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/event
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "type": "withdraw",
+    "origin": "100",
+    "amount": 5
+  }
+}
