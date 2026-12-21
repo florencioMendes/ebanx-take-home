@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controllers;
@@ -11,12 +12,13 @@ class EventController extends Controller
 {
     public function __construct(
         private EventService $service = new EventService()
-    ) {}
+    ) {
+    }
 
     public function store(): void
     {
         $event = json_decode((string) file_get_contents('php://input'), true);
-        
+
         try {
             $type = $event['type'] ?? null;
 
@@ -29,7 +31,7 @@ class EventController extends Controller
             } else {
                 throw new InvalidArgumentException('type deve ser deposit, withdraw ou transfer');
             }
-            
+
         } catch (AccountNotFoundException $e) {
             $this->text('0', 404);
             return;

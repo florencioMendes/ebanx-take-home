@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controllers;
@@ -9,7 +10,8 @@ class ResetController extends Controller
 {
     public function __construct(
         private ResetService $service = new ResetService()
-    ) {}
+    ) {
+    }
 
     public function reset(): void
     {

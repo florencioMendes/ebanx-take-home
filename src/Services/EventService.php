@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Services;
@@ -12,7 +13,8 @@ class EventService
 {
     public function __construct(
         private AccountRepository $repository = new AccountRepository()
-    ) {}
+    ) {
+    }
     /**
      * @param array<string, mixed> $event
      * @return array{destination: array{id: string, balance: int}}
@@ -71,7 +73,7 @@ class EventService
             }
 
             $destinationBalance = $this->repository->credit($destinationId, $amount);
-            
+
             return [
                 'origin' => ['id' => (string) $originId, 'balance' => $originBalance],
                 'destination' => ['id' => (string) $destinationId, 'balance' => $destinationBalance],
