@@ -55,17 +55,12 @@ class Database
         return $this->pdo;
     }
 
-    public function path(): string
-    {
-        return $this->path;
-    }
-
     public function transaction(callable $callback): mixed
     {
         $this->pdo->exec('BEGIN IMMEDIATE');
 
         try {
-            $result = $callback($this->pdo);
+            $result = $callback();
             $this->pdo->exec('COMMIT');
 
             return $result;
