@@ -6,7 +6,7 @@ namespace Tests\Feature;
 use App\Database;
 use Tests\TestCase;
 
-class EventTest extends TestCase
+class DepositTest extends TestCase
 {
     protected function setUp(): void
     {
