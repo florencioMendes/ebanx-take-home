@@ -2,3 +2,4 @@
 /.phpunit.cache/
 .env
 /var/
+/.php-cs-fixer.cache
