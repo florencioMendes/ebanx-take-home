@@ -46,7 +46,27 @@ docker compose run --rm app composer test
 
 Unit tests cover the SQLite connection settings and the singleton behavior; feature tests
 boot the application with PHP's built-in server on a free port and make real HTTP requests,
-asserting status codes and raw response bodies.
+asserting status codes and raw response bodies. Concurrency is exercised on the money routes:
+parallel withdraws and transfers assert that balances never overdraft and that money is
+conserved across accounts.
+
+Code style is checked with [PHP CS Fixer](https://cs.symfony.com):
+
+```bash
+docker compose run --rm app composer cs       # dry run with diff
+docker compose run --rm app composer cs:fix   # apply
+```
+
+## Validation evidence
+
+The implementation passes the official Ipkiss validator end to end
+(`python3 ipkiss_test.py http://localhost:8080` from the evaluator repository):
+**`Summary: 9/9 passed`**, plus the project suite: **`OK (20 tests, 43 assertions)`**.
+
+Key technical decisions are documented across the project history instead of duplicated here:
+the [board](https://github.com/users/florencioMendes/projects/6) tracks tasks and priorities,
+each issue defines a contract, and every merged pull request carries its "Decisões" section
+(stack, layering, concurrency policy, SQLite choices).
 
 ## API collection
 
