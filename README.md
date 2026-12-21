@@ -40,22 +40,25 @@ Unknown routes return `404` with body `0`.
 docker compose run --rm app composer test
 ```
 
-Expected output: `OK (2 tests, 4 assertions)`.
-
-The test suite boots the application with PHP's built-in server on a free port and makes real
-HTTP requests, asserting status codes and raw response bodies.
+Unit tests cover the SQLite connection, schema creation, transaction helper and the example
+repository; feature tests boot the application with PHP's built-in server on a free port and
+make real HTTP requests, asserting status codes and raw response bodies.
 
 ## Project structure
 
 ```
 public/index.php                        HTTP entry point (front controller)
 routes/api.php                          route map: "METHOD /path" => [Controller, action]
+database/schema.sql                     SQLite schema (CREATE TABLE IF NOT EXISTS)
+src/Database.php                        SQLite connection, PRAGMAs, schema and transactions
 src/Controllers/Controller.php          abstract base with response helpers
 src/Controllers/UpController.php        GET /up
-src/Repositories/.gitkeep               data access layer (next steps)
+src/Repositories/UpRepository.php       example repository (up_example table)
 src/Services/.gitkeep                   business logic (next steps)
 tests/TestCase.php                      boots php -S on a free port and provides request()
 tests/Feature/UpTest.php                end-to-end tests for /up and unknown routes
+tests/Unit/DatabaseTest.php             connection, schema, PRAGMAs and transaction tests
+tests/Unit/UpRepositoryTest.php         example repository tests
 Dockerfile                              PHP 8.4 CLI image with Composer and unzip
 compose.yaml                            app service, port 8080, project mounted into the container
 phpunit.xml                             test suite configuration
