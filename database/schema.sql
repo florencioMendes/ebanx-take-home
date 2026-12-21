@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS up_example (
+CREATE TABLE IF NOT EXISTS accounts (
     id INTEGER PRIMARY KEY,
-    note TEXT NOT NULL
+    balance INTEGER NOT NULL CHECK (balance >= 0)
 );

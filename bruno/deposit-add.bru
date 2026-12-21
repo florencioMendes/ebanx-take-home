@@ -1,0 +1,29 @@
+meta {
+  name: deposit — adds to balance (run twice)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/event
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "type": "deposit",
+    "destination": "100",
+    "amount": 10
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.destination.id: eq 100
+  res.body.destination.balance: gt 0
+}

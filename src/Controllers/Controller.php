@@ -19,4 +19,10 @@ abstract class Controller
         header('Content-Type: application/json');
         echo json_encode($data, JSON_THROW_ON_ERROR);
     }
+
+    protected function error(string $message, int $status = 400): void
+    {
+        $this->json(['error' => $message], $status);
+    }
+
 }

@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\UpController;
+use App\Controllers\EventController;
 
 return [
-    'GET /up' => [UpController::class, 'show'],
+    'POST /event' => [EventController::class, 'store'],
 ];
