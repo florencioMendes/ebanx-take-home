@@ -7,6 +7,7 @@ services:
         GID: ${GID:-1000}
     environment:
       DB_PATH: ${DB_PATH:-/app/var/app.db}
+      PHP_CLI_SERVER_WORKERS: 4
     ports:
       - "8080:8080"
     volumes:
