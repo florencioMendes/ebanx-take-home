@@ -31,6 +31,13 @@ was unreachable, which contract was adopted and why — is documented in
 Routes are exercised case by case against the contract: `POST /event` (deposit, withdraw,
 transfer), `GET /balance` and `POST /reset`.
 
+## Project board
+
+Development is organized in a GitHub Projects board, which tracks tasks, priorities and the
+process followed (one route per MR: issue → implementation → tests → docs → PR):
+[Balance API board](https://github.com/users/florencioMendes/projects/6). Each board task is
+an issue in this repository, and each merged pull request closes its issue.
+
 ## Tests
 
 ```bash

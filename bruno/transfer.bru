@@ -1,0 +1,20 @@
+meta {
+  name: Transfer event
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/event
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "type": "transfer",
+    "origin": "100",
+    "destination": "300",
+    "amount": 15
+  }
+}
