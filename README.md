@@ -20,13 +20,22 @@ The API listens on `http://localhost:8080`.
 
 Unknown routes return `404` with body `0`.
 
+## API contract
+
+The original take-home instructions site was offline when this project started, so the API
+contract implemented here follows the Ipkiss project specification and the official validator
+(`test_ipkiss_test.py` from `ebanx/ipkiss-test-evaluation`). The full discovery process — what
+was unreachable, which contract was adopted and why — is documented in
+[issue #2](https://github.com/florencioMendes/ebanx-take-home/issues/2).
+
+Routes are exercised case by case against the contract: `POST /event` (deposit, withdraw,
+transfer), `GET /balance` and `POST /reset`.
+
 ## Tests
 
 ```bash
 docker compose run --rm app composer test
 ```
-
-Expected output: `OK (7 tests, 12 assertions)`.
 
 Unit tests cover the SQLite connection settings and the singleton behavior; feature tests
 boot the application with PHP's built-in server on a free port and make real HTTP requests,

@@ -22,4 +22,18 @@ class AccountRepository
 
         return (int) $statement->fetchColumn();
     }
+
+    public function balance(int $accountId): ?int
+    {
+        $select = <<<SQL
+            SELECT balance FROM accounts WHERE id = :id
+        SQL;
+
+        $statement = Database::instance()->pdo()->prepare($select);
+        $statement->execute(['id' => $accountId]);
+
+        $balance = $statement->fetchColumn();
+
+        return $balance === false ? null : (int) $balance;
+    }
 }
