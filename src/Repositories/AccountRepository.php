@@ -36,4 +36,33 @@ class AccountRepository
 
         return $balance === false ? null : (int) $balance;
     }
+
+    public function debit(int $accountId, int $amount): ?int
+    {
+        $update = <<<SQL
+            UPDATE accounts
+            SET balance = balance - :amount
+            WHERE id = :id AND balance >= :amount
+            RETURNING balance
+        SQL;
+
+        $statement = Database::instance()->pdo()->prepare($update);
+        $statement->execute(['id' => $accountId, 'amount' => $amount]);
+
+        $balance = $statement->fetchColumn();
+
+        return $balance === false ? null : (int) $balance;
+    }
+
+    public function exists(int $accountId): bool
+    {
+        $select = <<<SQL
+            SELECT 1 FROM accounts WHERE id = :id
+        SQL;
+
+        $statement = Database::instance()->pdo()->prepare($select);
+        $statement->execute(['id' => $accountId]);
+
+        return $statement->fetchColumn() !== false;
+    }
 }

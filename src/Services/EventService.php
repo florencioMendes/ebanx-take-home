@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Exceptions\AccountNotFoundException;
 use App\Repositories\AccountRepository;
 use InvalidArgumentException;
 
@@ -21,6 +22,30 @@ class EventService
 
         return ['id' => (string) $accountId, 'balance' => $balance];
     }
+
+    /**
+     * @param array<string, mixed> $event
+     * @return array{id: string, balance: int}
+     */
+    public function withdraw(array $event): array
+    {
+        $accountId = $this->accountId($event, 'origin');
+        $amount = $this->amount($event);
+
+        $repository = new AccountRepository();
+        $balance = $repository->debit($accountId, $amount);
+
+        if ($balance === null) {
+            if (!$repository->exists($accountId)) {
+                throw new AccountNotFoundException('conta de origem inexistente');
+            }
+
+            throw new InvalidArgumentException('saldo insuficiente');
+        }
+
+        return ['id' => (string) $accountId, 'balance' => $balance];
+    }
+
 
     /** @param array<string, mixed> $event */
     private function accountId(array $event, string $key): int
