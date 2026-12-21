@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS up_example (
+    id INTEGER PRIMARY KEY,
+    note TEXT NOT NULL
+);

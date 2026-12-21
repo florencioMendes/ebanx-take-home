@@ -5,6 +5,8 @@ services:
       args:
         UID: ${UID:-1000}
         GID: ${GID:-1000}
+    environment:
+      DB_PATH: ${DB_PATH:-/app/var/app.db}
     ports:
       - "8080:8080"
     volumes:
