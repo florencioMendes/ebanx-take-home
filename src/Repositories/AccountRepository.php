@@ -65,4 +65,10 @@ class AccountRepository
 
         return $statement->fetchColumn() !== false;
     }
+
+    public function truncate(): void
+    {
+        Database::instance()->pdo()->exec('DELETE FROM accounts');
+    }
+
 }
