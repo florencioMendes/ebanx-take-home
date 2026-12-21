@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Services\DepositService;
+use App\Services\EventService;
 use InvalidArgumentException;
 
 class EventController extends Controller
@@ -17,7 +17,7 @@ class EventController extends Controller
                 throw new InvalidArgumentException('type deve ser deposit');
             }
 
-            $account = (new DepositService())->execute($event);
+            $account = (new EventService())->deposit($event);
         } catch (InvalidArgumentException $e) {
             $this->error($e->getMessage());
             return;

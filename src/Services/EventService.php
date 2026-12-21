@@ -6,15 +6,15 @@ namespace App\Services;
 use App\Repositories\AccountRepository;
 use InvalidArgumentException;
 
-class DepositService
+class EventService
 {
     /**
      * @param array<string, mixed> $event
      * @return array{id: string, balance: int}
      */
-    public function execute(array $event): array
+    public function deposit(array $event): array
     {
-        $accountId = $this->accountId($event);
+        $accountId = $this->accountId($event, 'destination');
         $amount = $this->amount($event);
 
         $balance = (new AccountRepository())->credit($accountId, $amount);
@@ -23,12 +23,12 @@ class DepositService
     }
 
     /** @param array<string, mixed> $event */
-    private function accountId(array $event): int
+    private function accountId(array $event, string $key): int
     {
-        $value = $event['destination'] ?? null;
+        $value = $event[$key] ?? null;
 
         if (!is_string($value) || !ctype_digit($value)) {
-            throw new InvalidArgumentException('destination deve ser um identificador numerico');
+            throw new InvalidArgumentException("{$key} deve ser um identificador numerico");
         }
 
         return (int) $value;
