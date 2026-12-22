@@ -10,8 +10,9 @@ class BalanceService
 {
     public function __construct(
         private AccountRepository $repository = new AccountRepository()
-    ) {}
-    
+    ) {
+    }
+
     public function execute(string $accountId): ?int
     {
         if (!ctype_digit($accountId)) {
