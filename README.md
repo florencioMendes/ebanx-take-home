@@ -77,16 +77,17 @@ Bruno CLI) against `http://localhost:8080`.
 ## Project structure
 
 ```
-public/         HTTP entry point (front controller)
-routes/         route map: "METHOD /path" => [Controller, action]
-database/       SQLite schema
-src/            application code (Controllers, Services, Repositories)
-tests/          unit and feature tests
-bruno/          API collection for manual testing
-var/            SQLite database (gitignored)
+public/            HTTP entry point (front controller)
+routes/            route map: "METHOD /path" => [Controller, action]
+database/          SQLite schema
+src/               application code (Controllers, Services, Repositories)
+tests/             unit and feature tests
+bruno/             API collection for manual testing
+var/               SQLite database (gitignored)
 
-Dockerfile      PHP 8.4 CLI image with Composer and unzip
-compose.yaml    app service, port 8080, concurrent dev server workers
-phpunit.xml     test suite configuration
-.env.example    UID/GID and DB_PATH used by the Compose setup
+Dockerfile         PHP 8.4 CLI image with Composer and unzip
+compose.yaml       app service, port 8080, concurrent dev server workers
+phpunit.xml        test suite configuration
+.php-cs-fixer.php  code style rules (@PSR12 + cleanup, scripts cs/cs:fix)
+.env.example       UID/GID and DB_PATH used by the Compose setup
 ```
