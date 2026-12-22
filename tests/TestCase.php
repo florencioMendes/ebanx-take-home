@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Tests;
@@ -34,7 +35,7 @@ abstract class TestCase extends PHPUnitTestCase
         return ['status' => $status, 'body' => $response];
     }
 
-        /**
+    /**
      * @param list<string> $bodies
      * @return list<array{status:int, body:string}>
      */
