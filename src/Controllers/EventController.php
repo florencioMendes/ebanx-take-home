@@ -22,15 +22,12 @@ class EventController extends Controller
         try {
             $type = $event['type'] ?? null;
 
-            if ($type === 'deposit') {
-                $response = $this->service->deposit($event);
-            } elseif ($type === 'withdraw') {
-                $response = $this->service->withdraw($event);
-            } elseif ($type === 'transfer') {
-                $response = $this->service->transfer($event);
-            } else {
-                throw new InvalidArgumentException('type deve ser deposit, withdraw ou transfer');
-            }
+            $response = match ($type) {
+                'deposit' => $this->service->deposit($event),
+                'withdraw' => $this->service->withdraw($event),
+                'transfer' => $this->service->transfer($event),
+                default => throw new InvalidArgumentException('type deve ser deposit, withdraw ou transfer'),
+            };
 
         } catch (AccountNotFoundException $e) {
             $this->text('0', 404);
