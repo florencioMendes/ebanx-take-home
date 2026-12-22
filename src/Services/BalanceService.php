@@ -8,12 +8,16 @@ use App\Repositories\AccountRepository;
 
 class BalanceService
 {
+    public function __construct(
+        private AccountRepository $repository = new AccountRepository()
+    ) {}
+    
     public function execute(string $accountId): ?int
     {
         if (!ctype_digit($accountId)) {
             return null;
         }
 
-        return (new AccountRepository())->balance((int) $accountId);
+        return $this->repository->balance((int) $accountId);
     }
 }
